@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Secondary AI Feed</title>
+    <link>https://example-news.com</link>
+    <description>Fixture secondary feed</description>
+    <item>
+      <title>Startup reportedly plans benchmark-leading AI model</title>
+      <link>https://example-news.com/startup-plans-benchmark-model</link>
+      <description>The startup reportedly plans to release a benchmark-leading model next quarter, according to unnamed sources.</description>
+      <pubDate>Fri, 22 May 2026 10:00:00 GMT</pubDate>
+      <category>market</category>
+    </item>
+    <item>
+      <title>Regulators publish guidance for AI model disclosures</title>
+      <link>https://example-news.com/ai-model-disclosures</link>
+      <description>Regulators published new guidance for AI model disclosures and safety reporting.</description>
+      <pubDate>Fri, 22 May 2026 09:30:00 GMT</pubDate>
+      <category>regulation</category>
+    </item>
+    <item>
+      <title>OpenAI releases a new agent safety report</title>
+      <link>https://example.com/openai-agent-safety-report?utm_medium=feed</link>
+      <description>A duplicate copy of the OpenAI safety report appears in another feed.</description>
+      <pubDate>Fri, 22 May 2026 09:00:00 GMT</pubDate>
+      <category>research</category>
+    </item>
+  </channel>
+</rss>

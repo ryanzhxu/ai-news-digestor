@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: AI News Digestor scheduled Lambda
+
+Parameters:
+  EmailSender:
+    Type: String
+    Default: ''
+  EmailRecipient:
+    Type: String
+    Default: ''
+  DigestBucket:
+    Type: String
+    Default: ''
+  GeminiModel:
+    Type: String
+    Default: gemini-2.5-flash
+  ScheduleExpression:
+    Type: String
+    Default: cron(0 14 * * ? *)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 120
+    MemorySize: 512
+    Architectures:
+      - arm64
+
+Resources:
+  AiNewsDigestorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ..
+      Handler: news_digest.lambda_handler.handler
+      Description: Produces and emails the daily AI news digest
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - SESCrudPolicy:
+            IdentityName: !Ref EmailSender
+        - S3WritePolicy:
+            BucketName: !Ref DigestBucket
+      Environment:
+        Variables:
+          GEMINI_API_KEY: ''
+          GEMINI_MODEL: !Ref GeminiModel
+          RSS_FEEDS_FILE: feeds.yaml
+          EMAIL_SENDER: !Ref EmailSender
+          EMAIL_RECIPIENT: !Ref EmailRecipient
+          AWS_REGION: !Ref AWS::Region
+          DIGEST_S3_BUCKET: !Ref DigestBucket
+          SEND_EMAIL: 'true'
+          LOG_LEVEL: INFO
+          OUTPUT_DIR: /tmp/ai-news-digest
+      Events:
+        MorningSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: !Ref ScheduleExpression
+            Description: Run AI News Digestor every morning
+            Enabled: true
+
+Outputs:
+  FunctionName:
+    Description: Lambda function name
+    Value: !Ref AiNewsDigestorFunction

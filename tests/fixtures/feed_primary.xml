@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Primary AI Feed</title>
+    <link>https://example.com</link>
+    <description>Fixture primary feed</description>
+    <item>
+      <title>OpenAI releases a new agent safety report</title>
+      <link>https://example.com/openai-agent-safety-report?utm_source=test</link>
+      <description>OpenAI published a new agent safety report with evaluation details for developers.</description>
+      <pubDate>Fri, 22 May 2026 14:00:00 GMT</pubDate>
+      <category>research</category>
+    </item>
+    <item>
+      <title>DeepMind shares research on efficient model training</title>
+      <link>https://example.com/deepmind-efficient-training</link>
+      <description>Google DeepMind described research methods for making model training more efficient.</description>
+      <pubDate>Fri, 22 May 2026 13:00:00 GMT</pubDate>
+      <category>research</category>
+    </item>
+    <item>
+      <title>Hugging Face launches a dataset quality tool</title>
+      <link>https://example.com/huggingface-dataset-quality</link>
+      <description>Hugging Face launched a product feature for checking dataset quality before training.</description>
+      <pubDate>Fri, 22 May 2026 12:00:00 GMT</pubDate>
+      <category>product</category>
+    </item>
+  </channel>
+</rss>

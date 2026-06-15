@@ -1,0 +1,21 @@
+feeds:
+  - id: gnews_sihui_general
+    name: Google News（四会 肇庆 综合）
+    url: https://news.google.com/rss/search?q=%E5%9B%9B%E4%BC%9A%20%E8%82%87%E5%BA%86&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+    source_tier: 2
+    category: secondary
+  - id: gnews_sihui_tencent
+    name: Google News（四会 肇庆 + 腾讯/qq）
+    url: https://news.google.com/rss/search?q=%E5%9B%9B%E4%BC%9A%20%E8%82%87%E5%BA%86%20site:qq.com&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+    source_tier: 2
+    category: secondary
+  - id: gnews_sihui_163
+    name: Google News（四会 肇庆 + 163）
+    url: https://news.google.com/rss/search?q=%E5%9B%9B%E4%BC%9A%20%E8%82%87%E5%BA%86%20site:163.com&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+    source_tier: 2
+    category: secondary
+  - id: gnews_sihui_toutiao
+    name: Google News（四会 肇庆 + 头条）
+    url: https://news.google.com/rss/search?q=%E5%9B%9B%E4%BC%9A%20%E8%82%87%E5%BA%86%20site:toutiao.com&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+    source_tier: 3
+    category: aggregator

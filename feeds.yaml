@@ -1,0 +1,26 @@
+feeds:
+  - id: openai_news
+    name: OpenAI News
+    url: https://openai.com/news/rss.xml
+    source_tier: 1
+    category: primary
+  - id: google_ai_blog
+    name: Google AI Blog
+    url: https://blog.google/innovation-and-ai/technology/ai/rss/
+    source_tier: 1
+    category: primary
+  - id: deepmind_blog
+    name: Google DeepMind Blog
+    url: https://deepmind.google/blog/rss.xml
+    source_tier: 1
+    category: primary
+  - id: huggingface_blog
+    name: Hugging Face Blog
+    url: https://huggingface.co/blog/feed.xml
+    source_tier: 1
+    category: primary
+  - id: techcrunch_ai
+    name: TechCrunch AI
+    url: https://techcrunch.com/category/artificial-intelligence/feed/
+    source_tier: 2
+    category: secondary

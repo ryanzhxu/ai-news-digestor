@@ -1,0 +1,16 @@
+feeds:
+  - id: gnews_guangzhou_general
+    name: Google News（广州 综合）
+    url: https://news.google.com/rss/search?q=%E5%B9%BF%E5%B7%9E&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+    source_tier: 2
+    category: secondary
+  - id: gnews_guangzhou_qq
+    name: Google News（广州 + 腾讯/qq）
+    url: https://news.google.com/rss/search?q=%E5%B9%BF%E5%B7%9E%20site:qq.com&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+    source_tier: 2
+    category: secondary
+  - id: gnews_guangzhou_163
+    name: Google News（广州 + 163）
+    url: https://news.google.com/rss/search?q=%E5%B9%BF%E5%B7%9E%20site:163.com&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+    source_tier: 2
+    category: secondary
