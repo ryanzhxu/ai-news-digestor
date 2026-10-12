@@ -3,8 +3,8 @@ from __future__ import annotations
 from datetime import UTC, date, datetime
 
 import pytest
-from shared.schemas import Article
 
+from news_digest.schemas import Article
 from news_digest.summarize import build_daily_digest
 
 

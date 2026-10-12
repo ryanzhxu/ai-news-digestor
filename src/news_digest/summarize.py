@@ -5,11 +5,11 @@ import logging
 from datetime import UTC, date, datetime
 
 from pydantic import BaseModel, Field
-from shared.gemini_client import GeminiClient
-from shared.schemas import Article, Claim, DailyDigest, DigestStory
 
 from news_digest.fact_check import build_claims, claim_for_article, confidence_label
 from news_digest.feeds import source_tier_label
+from news_digest.gemini_client import GeminiClient
+from news_digest.schemas import Article, Claim, DailyDigest, DigestStory
 
 logger = logging.getLogger(__name__)
 

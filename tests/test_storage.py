@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from shared.schemas import DailyDigest
-
+from news_digest.schemas import DailyDigest
 from news_digest.storage import save_local_outputs, store_outputs
 
 

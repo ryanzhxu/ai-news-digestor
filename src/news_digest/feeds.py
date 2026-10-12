@@ -3,7 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
-from shared.schemas import FeedConfig
+
+from news_digest.schemas import FeedConfig
 
 TIER_LABELS = {
     1: "Tier 1 / Primary source",

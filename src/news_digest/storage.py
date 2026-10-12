@@ -4,7 +4,7 @@ import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from shared.schemas import DailyDigest
+from news_digest.schemas import DailyDigest
 
 logger = logging.getLogger(__name__)
 

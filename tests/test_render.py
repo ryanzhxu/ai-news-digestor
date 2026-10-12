@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from shared.schemas import Claim, DailyDigest, DigestStory
-
 from news_digest.city_digest import CitySection
 from news_digest.render import render_html, render_text
+from news_digest.schemas import Claim, DailyDigest, DigestStory
 
 
 def _digest() -> DailyDigest:

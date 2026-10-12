@@ -8,11 +8,11 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field
-from shared.gemini_client import GeminiClient
-from shared.schemas import Article
 
 from news_digest.feeds import load_feed_configs
+from news_digest.gemini_client import GeminiClient
 from news_digest.ingest import FeedIngestError, fetch_articles
+from news_digest.schemas import Article
 
 _CITY_KEYWORD_RE = re.compile(r"(四会|肇庆|zhaoqing|sihui|guangdong|广东)", re.IGNORECASE)
 

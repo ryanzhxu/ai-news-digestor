@@ -4,11 +4,10 @@ import asyncio
 import json
 from datetime import UTC, date, datetime
 
-from shared.schemas import Article, FeedConfig
-
 from news_digest.cli import format_demo_summary, run_once
 from news_digest.config import Settings
 from news_digest.ingest import IngestResult
+from news_digest.schemas import Article, FeedConfig
 
 
 async def _fake_fetcher(

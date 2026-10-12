@@ -4,8 +4,8 @@ import math
 import re
 from datetime import UTC, datetime, timedelta
 
-from shared.rss import normalize_title
-from shared.schemas import Article, Claim
+from news_digest.rss import normalize_title
+from news_digest.schemas import Article, Claim
 
 _STOPWORDS = {
     "about",

@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from shared.schemas import Article
-
 from news_digest.fact_check import build_claims, confidence_label
+from news_digest.schemas import Article
 
 
 def _article(

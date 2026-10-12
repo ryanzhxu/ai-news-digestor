@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from shared.rss import deduplicate_articles, parse_feed
-from shared.schemas import FeedConfig
-
 from news_digest.feeds import source_tier_label
+from news_digest.rss import deduplicate_articles, parse_feed
+from news_digest.schemas import FeedConfig
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

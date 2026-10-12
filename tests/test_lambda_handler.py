@@ -3,10 +3,9 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 
-from shared.schemas import DailyDigest
-
 from news_digest import lambda_handler
 from news_digest.cli import RunResult
+from news_digest.schemas import DailyDigest
 
 
 def test_lambda_handler_success_path(monkeypatch) -> None:

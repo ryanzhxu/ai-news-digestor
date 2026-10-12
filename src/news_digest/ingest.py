@@ -4,9 +4,9 @@ import asyncio
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from shared.http import build_async_client, fetch_text, probe_url
-from shared.rss import deduplicate_articles, parse_feed
-from shared.schemas import Article, FeedConfig
+from news_digest.httpclient import build_async_client, fetch_text, probe_url
+from news_digest.rss import deduplicate_articles, parse_feed
+from news_digest.schemas import Article, FeedConfig
 
 
 class FeedIngestError(RuntimeError):

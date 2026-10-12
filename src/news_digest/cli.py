@@ -7,16 +7,15 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date
 
-from shared.gemini_client import GeminiClient
-from shared.logging import setup_logging
-from shared.schemas import DailyDigest, FeedConfig
-
 from news_digest.city_digest import CitySection, build_city_section
 from news_digest.config import Settings, resolve_project_path
 from news_digest.emailer import send_digest_email
 from news_digest.feeds import load_feed_configs
+from news_digest.gemini_client import GeminiClient
 from news_digest.ingest import FeedIngestError, IngestResult, fetch_articles, validate_feeds
+from news_digest.logging_setup import setup_logging
 from news_digest.render import render_html, render_text
+from news_digest.schemas import DailyDigest, FeedConfig
 from news_digest.storage import store_outputs
 from news_digest.summarize import build_daily_digest
 

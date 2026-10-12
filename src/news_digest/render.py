@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from jinja2 import Environment, select_autoescape
-from shared.schemas import DailyDigest, DigestStory
 
 from news_digest.city_digest import CitySection
+from news_digest.schemas import DailyDigest, DigestStory
 
 _ENV = Environment(autoescape=select_autoescape(["html", "xml"]), trim_blocks=True, lstrip_blocks=True)
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from shared.schemas import DailyDigest
+from news_digest.schemas import DailyDigest
 
 
 class EmailDeliveryError(RuntimeError):
