@@ -67,7 +67,7 @@ Environment variables are loaded from `.env` locally and Lambda environment vari
 
 ```env
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-flash-latest
 RSS_FEEDS_FILE=feeds.yaml
 EMAIL_SENDER=verified-sender@example.com
 EMAIL_RECIPIENT=your-email@example.com
@@ -96,7 +96,7 @@ These city modules are separate from the main Tech/Political/Finance summarizati
 
 Free-tier friendly defaults:
 
-- `GEMINI_MODEL=gemini-2.5-flash`
+- `GEMINI_MODEL=gemini-flash-latest`
 - `MAX_ARTICLES_PER_FEED=8`
 - `REQUEST_TIMEOUT_SECONDS=20`
 - One scheduled run per day
