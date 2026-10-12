@@ -7,7 +7,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date
 
-from news_digest.city_digest import CitySection
+from news_digest.city_digest import CitySection, build_city_section  # noqa: F401 - used by commented-out TTP/Guangzhou blocks below; keep import so re-enabling is a one-step uncomment
 from news_digest.config import Settings, resolve_project_path
 from news_digest.emailer import send_digest_email
 from news_digest.feeds import load_feed_configs
