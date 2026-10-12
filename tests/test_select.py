@@ -29,9 +29,31 @@ def _article(
 def test_select_top_stories_dedupes_and_sorts_by_recency():
     old = _article("Old story", published_at=datetime(2026, 10, 9, tzinfo=UTC))
     new = _article("New story", published_at=datetime(2026, 10, 11, tzinfo=UTC))
-    dup = _article("New story", published_at=datetime(2026, 10, 11, tzinfo=UTC))  # same title -> dup of `new`
+    # Different URL from `new`, so this only collides on title, not URL.
+    dup = _article(
+        "New story",
+        published_at=datetime(2026, 10, 11, tzinfo=UTC),
+        url="https://example.com/new-story-duplicate",
+    )
     result = select_top_stories([old, new, dup], limit=1)
     assert [a.title for a in result] == ["New story"]
+
+
+def test_select_top_stories_dedupes_same_title_across_different_urls():
+    bbc = _article(
+        "Senate passes funding bill",
+        published_at=datetime(2026, 10, 11, tzinfo=UTC),
+        url="https://bbc.com/senate-funding-bill",
+        source_name="BBC",
+    )
+    npr = _article(
+        "Senate passes funding bill",
+        published_at=datetime(2026, 10, 11, tzinfo=UTC),
+        url="https://npr.org/senate-funding-bill",
+        source_name="NPR",
+    )
+    result = select_top_stories([bbc, npr], limit=5)
+    assert len(result) == 1
 
 
 def test_select_top_stories_returns_fewer_than_limit_when_thin():

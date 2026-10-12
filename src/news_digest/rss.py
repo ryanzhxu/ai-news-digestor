@@ -137,9 +137,15 @@ def parse_entry_datetime(entry: dict) -> datetime | None:
 
 
 def deduplicate_articles(articles: list[Article]) -> list[Article]:
-    seen: dict[str, Article] = {}
+    seen_urls: dict[str, Article] = {}
     for article in articles:
         key = canonicalize_url(article.url) or normalize_title(article.title)
-        if key not in seen:
-            seen[key] = article
-    return list(seen.values())
+        if key not in seen_urls:
+            seen_urls[key] = article
+
+    seen_titles: dict[str, Article] = {}
+    for article in seen_urls.values():
+        title_key = normalize_title(article.title)
+        if title_key not in seen_titles:
+            seen_titles[title_key] = article
+    return list(seen_titles.values())
