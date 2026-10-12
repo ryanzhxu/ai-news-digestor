@@ -69,7 +69,7 @@ def test_render_html_shows_each_section_with_accent_color_and_source() -> None:
     digest = _digest()  # tech/political/finance sections, one DigestStory each
     html = render_html(digest)
     assert "#2b6cb0" in html and "#c53030" in html and "#2f855a" in html
-    assert "<b>OpenAI released GPT-5.2 Turbo</b>" in html
+    assert "<b>OpenAI released GPT-5.2 Turbo with a 2x inference speed improvement.</b>" in html
     assert "TechCrunch" in html
 
 

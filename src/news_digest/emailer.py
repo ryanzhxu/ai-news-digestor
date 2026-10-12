@@ -28,7 +28,7 @@ def send_digest_email(
 
     client = boto3.client("ses", region_name=aws_region)
     response = client.send_email(
-        Source=sender,
+        Source=f'"Morning Brief" <{sender}>',
         Destination={"ToAddresses": [recipient]},
         Message={
             "Subject": {"Data": email_subject(digest), "Charset": "UTF-8"},

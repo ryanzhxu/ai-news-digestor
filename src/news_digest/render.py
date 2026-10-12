@@ -49,7 +49,7 @@ _HTML_TEMPLATE = """<!doctype html>
         </tr>
         {% for story in stories %}
         <tr>
-          <td class="item"><b>{{ story.lead }}</b> {{ story.rest }}<span class="cap"><a href="{{ story.source_url }}">{{ story.source_name }}</a></span></td>
+          <td class="item"><b>{{ story.lead }} {{ story.rest }}</b><span class="cap"><a href="{{ story.source_url }}">{{ story.source_name }}</a></span></td>
         </tr>
         {% endfor %}
       </table>
