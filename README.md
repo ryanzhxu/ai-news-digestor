@@ -1,30 +1,44 @@
-# AI News Digestor
+# Morning Brief
 
-Standalone Python project that fetches AI RSS feeds, deduplicates articles, scores source confidence, flags unverified claims, renders a daily digest, and can send it through Amazon SES from AWS Lambda.
+Standalone Python project that fetches Tech, Political, and Finance RSS feeds, deduplicates articles, summarizes each story in one fact-only sentence, renders a daily "Morning Brief" digest designed to be read on an iPhone, and can send it through Amazon SES from AWS Lambda.
 
 ## What It Does
 
-- Fetches five configurable RSS feeds from `feeds.yaml`.
-- Normalizes and deduplicates articles.
-- Applies deterministic fact-checking rules for source tier, source-count corroboration, weak claims, age, and conflicts.
-- Adds confidence and risk labels based on source quality and how many independent sources corroborate a story.
-- Uses Gemini structured output when `GEMINI_API_KEY` is configured.
+- Fetches 13 configurable RSS feeds from `feeds.yaml`, grouped into three sections: Tech, Political, and Finance.
+- Normalizes and deduplicates articles, then selects the top stories per section.
+- Summarizes each selected story into exactly one fact-only sentence via a single batched Gemini call.
 - Falls back to deterministic summaries when Gemini is unavailable.
+- Renders a mobile-first, single-column HTML email with a colored accent bar per section.
 - Writes `output/latest.json`, `output/latest.html`, and `output/latest.txt`.
 - Optionally sends HTML and plain text email with Amazon SES.
 - Optionally archives outputs to S3.
 
 ## Current Default Feeds
 
-Validated during implementation:
+13 sources grouped by section:
 
-- OpenAI News: `https://openai.com/news/rss.xml`
-- Google AI Blog: `https://blog.google/innovation-and-ai/technology/ai/rss/`
-- Google DeepMind Blog: `https://deepmind.google/blog/rss.xml`
-- Hugging Face Blog: `https://huggingface.co/blog/feed.xml`
-- TechCrunch AI: `https://techcrunch.com/category/artificial-intelligence/feed/`
+**Tech**
+- TechCrunch: `https://techcrunch.com/feed/`
+- Ars Technica: `https://feeds.arstechnica.com/arstechnica/index`
+- The Verge: `https://www.theverge.com/rss/index.xml`
+- Wired: `https://www.wired.com/feed/rss`
+- Engadget: `https://www.engadget.com/rss.xml`
+- Hacker News: `https://hnrss.org/frontpage` (RSS mirror of Hacker News' front page, used instead of the official JSON API so it fits the existing RSS-only ingestion pipeline)
 
-The brief’s Anthropic default, `https://www.anthropic.com/news/rss.xml`, returned `404` during validation, so the default config uses Hugging Face’s official blog feed instead. Replace or add feeds in `feeds.yaml` as needed.
+**Political**
+- BBC News: `http://feeds.bbci.co.uk/news/world/rss.xml`
+- NPR: `https://feeds.npr.org/1001/rss.xml`
+- Politico: `https://rss.politico.com/politics-news.xml`
+- The Hill: `https://thehill.com/feed/`
+- Al Jazeera: `https://www.aljazeera.com/xml/rss/all.xml`
+
+**Finance**
+- MarketWatch: `https://www.marketwatch.com/rss/topstories`
+- CNBC Business: `https://www.cnbc.com/id/10000664/device/rss/rss.html`
+
+Replace or add feeds in `feeds.yaml` as needed.
+
+**NPR ToS caveat:** NPR's terms of service technically restrict using their content to train or feed AI systems. This digest summarizes NPR headlines/snippets with Gemini for personal, non-commercial use. That's a conscious, accepted risk for a personal tool, not a blocker — but it's worth stating plainly here.
 
 ## Local Setup
 
@@ -43,7 +57,7 @@ ruff check .
 
 `SEND_EMAIL=false` or `--no-send` renders and stores files without sending email.
 
-`demo-live` is the quickest interview/demo path: it fetches the configured free RSS feeds, writes local outputs, skips email, and prints the top stories with confidence, risk, and source-check counts.
+`demo-live` is the quickest interview/demo path: it fetches the configured free RSS feeds, writes local outputs, skips email, and prints the top stories per section.
 
 ## Configuration
 
@@ -68,16 +82,17 @@ MAX_ARTICLES_PER_FEED=8
 
 Gemini is optional for local runs. Without a key, the digest still renders using deterministic summaries and marks `model_skipped=true` in the JSON output. If Gemini fails at runtime, the digest falls back and marks `model_failed=true`.
 
-Optional isolated city section (Sihui/Zhaoqing, Chinese-only):
+Guangzhou and Hong Kong TTP city sections exist in the code (`city_feeds_guangzhou.yaml`, `city_feeds_hongkong_ttps.yaml`) but are currently disabled — their call sites are commented out in `cli.py`. To re-enable one, uncomment its block in `cli.py` and set the matching flag:
 
 ```env
-CITY_SECTION_ENABLED=true
-CITY_FEEDS_FILE=city_feeds_sihui.yaml
-CITY_NAME_CN=四会（肇庆）
+HONG_KONG_TTP_SECTION_ENABLED=false
+HONG_KONG_TTP_FEEDS_FILE=city_feeds_hongkong_ttps.yaml
+GUANGZHOU_SECTION_ENABLED=false
+GUANGZHOU_FEEDS_FILE=city_feeds_guangzhou.yaml
 CITY_MAX_STORIES=5
 ```
 
-This city module is separate from the main AI-news summarization path. If city feeds fail or match no city stories, the core AI digest remains unchanged and still completes normally.
+These city modules are separate from the main Tech/Political/Finance summarization path. If city feeds fail or match no city stories, the core digest remains unchanged and still completes normally.
 
 Free-tier friendly defaults:
 
@@ -85,23 +100,6 @@ Free-tier friendly defaults:
 - `MAX_ARTICLES_PER_FEED=8`
 - `REQUEST_TIMEOUT_SECONDS=20`
 - One scheduled run per day
-
-## Confidence And Risk
-
-Each claim includes:
-
-```text
-confidence
-confidence_label
-risk_score
-risk_label
-sources_checked
-corroborating_sources
-support_level
-unverified
-```
-
-Confidence starts from source tier, rises when more independent sources corroborate the story, and falls for single-source, stale, rumor-like, or conflicting reports. Risk is the inverse of confidence, so a well-corroborated story trends lower risk.
 
 ## AWS Deployment
 

@@ -60,9 +60,6 @@ grep -v '^feedparser' "${PROJECT_ROOT}/requirements.lambda.txt" > "${REQ_BIN}"
 
 cp -R "${PROJECT_ROOT}/src/news_digest" "${PACKAGE_DIR}/news_digest"
 cp "${PROJECT_ROOT}/feeds.yaml" "${PACKAGE_DIR}/feeds.yaml"
-if [[ -f "${PROJECT_ROOT}/city_feeds_sihui.yaml" ]]; then
-  cp "${PROJECT_ROOT}/city_feeds_sihui.yaml" "${PACKAGE_DIR}/city_feeds_sihui.yaml"
-fi
 if [[ -f "${PROJECT_ROOT}/city_feeds_guangzhou.yaml" ]]; then
   cp "${PROJECT_ROOT}/city_feeds_guangzhou.yaml" "${PACKAGE_DIR}/city_feeds_guangzhou.yaml"
 fi
