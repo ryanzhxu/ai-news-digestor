@@ -40,14 +40,32 @@ class LLMOutput(BaseModel):
     stories: list[LLMStory] = Field(default_factory=list)
 
 
+_MIN_SENTENCE_LENGTH = 40
+_MAX_FALLBACK_LENGTH = 280
+
+
 def deterministic_lead_rest(article: Article) -> tuple[str, str]:
     """Split the first sentence of the article's text into a lead (~6 words) and the rest."""
     text = (article.summary_text or article.raw_excerpt or article.title or "").strip()
     if not text:
         return "", ""
 
-    first_sentence_match = re.search(r"^.*?[.!?](?=\s|$)", text)
-    first_sentence = first_sentence_match.group(0).strip() if first_sentence_match else text
+    first_sentence = None
+    search_start = 0
+    while True:
+        match = re.search(r"[.!?](?=\s|$)", text[search_start:])
+        if match is None:
+            first_sentence = None
+            break
+        end = search_start + match.end()
+        candidate = text[:end].strip()
+        if len(candidate) >= _MIN_SENTENCE_LENGTH:
+            first_sentence = candidate
+            break
+        search_start = end
+
+    if first_sentence is None:
+        first_sentence = text[:_MAX_FALLBACK_LENGTH].strip()
 
     words = first_sentence.split(" ")
     lead = " ".join(words[:6]).strip()
@@ -55,10 +73,10 @@ def deterministic_lead_rest(article: Article) -> tuple[str, str]:
     return lead, rest
 
 
-def _deterministic_story(article: Article) -> DigestStory:
+def _deterministic_story(article: Article, section: str) -> DigestStory:
     lead, rest = deterministic_lead_rest(article)
     return DigestStory(
-        section=article.section or "",
+        section=section,
         lead=lead,
         rest=rest,
         source_name=article.source_name,
@@ -82,7 +100,7 @@ async def build_daily_digest(
     for section in SECTIONS:
         selected = select_top_stories(articles_by_section.get(section, []), limit=STORIES_PER_SECTION)
         selected_by_section[section] = selected
-        stories_by_section[section] = [_deterministic_story(article) for article in selected]
+        stories_by_section[section] = [_deterministic_story(article, section) for article in selected]
 
     all_selected_articles = [article for section in SECTIONS for article in selected_by_section[section]]
 

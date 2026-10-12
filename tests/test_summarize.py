@@ -65,6 +65,25 @@ def test_deterministic_lead_rest_handles_empty_excerpt():
     assert lead  # falls back to (a prefix of) the title, never raises
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "U.S. Senate passed the funding bill in a 67-33 vote on Tuesday evening.",
+        "Sen. Smith introduced a bill to increase funding for public schools statewide.",
+        "Apple Inc. announced record quarterly earnings, beating analyst expectations by a wide margin.",
+        "St. Louis city council approved a new budget for infrastructure projects this year.",
+        "The No. 1 ranked team lost in the semifinals of the national tournament yesterday.",
+    ],
+)
+def test_deterministic_lead_rest_does_not_truncate_at_abbreviations(text: str):
+    lead, rest = deterministic_lead_rest(_article("Headline", summary_text=text))
+    combined = f"{lead} {rest}".strip()
+    # The abbreviation-period bug used to cut the sentence off right after the
+    # abbreviation (e.g. "U.S.", "Sen.", "Apple Inc.") with an empty `rest`.
+    assert combined == text
+    assert rest != ""
+
+
 @pytest.mark.anyio
 async def test_build_daily_digest_ignores_llm_story_for_unknown_url():
     article = _article(
