@@ -88,6 +88,7 @@ def test_format_demo_summary_lists_sentences_per_section(tmp_path) -> None:
 
     summary = format_demo_summary(result)
 
+    assert "Morning Brief demo for" in summary
     assert "Tech" in summary and "Political" in summary and "Finance" in summary
 
 

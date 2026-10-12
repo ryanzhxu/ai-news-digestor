@@ -195,7 +195,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def format_demo_summary(result: RunResult) -> str:
     lines = [
-        f"AI News Digest demo for {result.digest.digest_date}",
+        f"Morning Brief demo for {result.digest.digest_date}",
         "",
         "Feed status:",
     ]
