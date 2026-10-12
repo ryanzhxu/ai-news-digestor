@@ -16,9 +16,6 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-2.5-flash"
     rss_feeds_file: Path = Path("feeds.yaml")
-    city_section_enabled: bool = False
-    city_feeds_file: Path = Path("city_feeds_sihui.yaml")
-    city_name_cn: str = "四会（肇庆）"
     city_max_stories: int = Field(default=5, ge=1, le=20)
     hong_kong_ttp_section_enabled: bool = False
     hong_kong_ttp_feeds_file: Path = Path("city_feeds_hongkong_ttps.yaml")

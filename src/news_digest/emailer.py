@@ -8,7 +8,7 @@ class EmailDeliveryError(RuntimeError):
 
 
 def email_subject(digest: DailyDigest) -> str:
-    return f"AI News Digest - {digest.digest_date}"
+    return f"Morning Brief - {digest.digest_date}"
 
 
 def send_digest_email(

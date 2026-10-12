@@ -26,7 +26,7 @@ def test_save_local_outputs_writes_latest_and_dated_files(tmp_path) -> None:
     assert paths["txt"] == tmp_path / "latest.txt"
     assert (tmp_path / "latest.json").exists()
     assert (tmp_path / "latest.html").read_text(encoding="utf-8") == "<html>digest</html>"
-    assert (tmp_path / "ai-news-digest-2026-05-26.txt").read_text(encoding="utf-8") == "digest text"
+    assert (tmp_path / "morning-brief-2026-05-26.txt").read_text(encoding="utf-8") == "digest text"
 
 
 def test_store_outputs_keeps_local_files_when_s3_fails(tmp_path, monkeypatch) -> None:

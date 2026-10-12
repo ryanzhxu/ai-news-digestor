@@ -32,7 +32,7 @@ def save_local_outputs(
     paths["html"].write_text(html_body, encoding="utf-8")
     paths["txt"].write_text(text_body, encoding="utf-8")
 
-    dated_stem = f"ai-news-digest-{digest.digest_date}"
+    dated_stem = f"morning-brief-{digest.digest_date}"
     (output_dir / f"{dated_stem}.json").write_text(digest.model_dump_json(indent=2), encoding="utf-8")
     (output_dir / f"{dated_stem}.html").write_text(html_body, encoding="utf-8")
     (output_dir / f"{dated_stem}.txt").write_text(text_body, encoding="utf-8")
