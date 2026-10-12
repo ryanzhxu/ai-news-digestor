@@ -24,11 +24,18 @@ _HTML_TEMPLATE = """<!doctype html>
       body { margin: 0; padding: 0; background: #ffffff; color: #1a1a1a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
       table { border-collapse: collapse; width: 100%; }
       .wrap { max-width: 480px; margin: 0 auto; padding: 16px 18px 20px; }
-      .masthead { font-size: 13px; font-weight: 700; color: #888888; letter-spacing: 0.5px; text-transform: uppercase; padding-bottom: 14px; }
+      .masthead { font-size: 13px; font-weight: 700; color: #5a5a5a; letter-spacing: 0.5px; text-transform: uppercase; padding-bottom: 14px; }
       .section-head { font-size: 15px; font-weight: 700; padding: 10px 0 6px 10px; }
       .item { font-size: 13.5px; line-height: 1.5; padding: 8px 0 8px 10px; }
-      .cap { display: block; color: #999999; font-size: 11px; margin-top: 2px; }
+      .cap { display: block; color: #6b7280; font-size: 11px; margin-top: 2px; }
       a { color: inherit; text-decoration: none; }
+      .cap a { display: inline-block; padding: 12px 0; line-height: 20px; text-decoration: underline; color: inherit; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #1a1a1a; color: #e5e5e5; }
+        .masthead { color: #b0b0b0; }
+        .cap { color: #a0a0a0; }
+        .section-head { color: #e5e5e5; }
+      }
     </style>
   </head>
   <body>
@@ -155,10 +162,6 @@ def _placeholder_image(section_name: str) -> str:
         "hong kong": "https://commons.wikimedia.org/wiki/Special:FilePath/Hong%20Kong%20Harbour%20Night%202019-06-11.jpg",
         "广州": "https://commons.wikimedia.org/wiki/Special:FilePath/Guangzhou%20Skyline%2020210522-01.jpg",
         "guangzhou": "https://commons.wikimedia.org/wiki/Special:FilePath/Guangzhou%20Skyline%2020210522-01.jpg",
-        "四会": "https://commons.wikimedia.org/wiki/Special:FilePath/Old%20city%20walls,%20Zhaoqing%201.jpg",
-        "肇庆": "https://commons.wikimedia.org/wiki/Special:FilePath/Old%20city%20walls,%20Zhaoqing%201.jpg",
-        "zhaoqing": "https://commons.wikimedia.org/wiki/Special:FilePath/Old%20city%20walls,%20Zhaoqing%201.jpg",
-        "sihui": "https://commons.wikimedia.org/wiki/Special:FilePath/Old%20city%20walls,%20Zhaoqing%201.jpg",
     }
     for key, url in city_images.items():
         if key in name:

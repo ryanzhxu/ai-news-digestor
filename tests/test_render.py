@@ -77,6 +77,22 @@ def test_render_html_includes_dark_mode_meta() -> None:
     assert 'name="color-scheme" content="light dark"' in render_html(_digest())
 
 
+def test_render_html_includes_dark_mode_css_overrides() -> None:
+    html = render_html(_digest())
+    assert "@media (prefers-color-scheme: dark)" in html
+    # Section accent-bar colors must stay the same in dark mode.
+    assert html.count("#2b6cb0") >= 1 and html.count("#c53030") >= 1 and html.count("#2f855a") >= 1
+
+
+def test_render_html_source_link_has_44px_tap_target() -> None:
+    html = render_html(_digest())
+    assert ".cap a" in html
+    # Tap target: 12px top/bottom padding + 20px line-height = 44px effective height.
+    assert "padding: 12px 0" in html
+    assert "line-height: 20px" in html
+    assert "text-decoration: underline" in html
+
+
 def test_render_html_stays_well_under_gmail_clip_threshold() -> None:
     digest = _digest(stories_per_section=5)  # 15 stories total
     assert len(render_html(digest).encode("utf-8")) < 90_000
