@@ -1,16 +1,8 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
-
-JSONDict = dict[str, Any]
-JsonDict = dict[str, Any]
-
-
-def clamp(value: float, minimum: float, maximum: float) -> float:
-    return max(minimum, min(maximum, value))
 
 
 class FeedConfig(BaseModel):

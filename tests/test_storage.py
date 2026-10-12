@@ -11,9 +11,7 @@ def _digest() -> DailyDigest:
         digest_date="2026-05-26",
         generated_at=datetime(2026, 5, 26, 12, tzinfo=UTC),
         model="none",
-        top_stories=[],
         sections={},
-        unverified_watchlist=[],
         feed_status={"fixture": "ok: 1 articles"},
     )
 

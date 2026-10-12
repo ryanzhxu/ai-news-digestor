@@ -2,12 +2,10 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 import anyio
 from pydantic import BaseModel
-
-T = TypeVar("T", bound=BaseModel)
 
 
 class GeminiNotConfiguredError(RuntimeError):
@@ -19,7 +17,7 @@ class GeminiClientError(RuntimeError):
 
 
 @dataclass(frozen=True)
-class GeminiResult(Generic[T]):
+class GeminiResult[T: BaseModel]:
     data: T
     usage: dict[str, int | float | str | bool]
 
@@ -94,7 +92,7 @@ class GeminiClient:
         self.timeout_seconds = timeout_seconds
         self.temperature = temperature
 
-    async def generate_structured(
+    async def generate_structured[T: BaseModel](
         self,
         prompt: str,
         output_model: type[T],
