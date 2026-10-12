@@ -10,6 +10,9 @@ class FeedConfig(BaseModel):
     name: str
     url: HttpUrl
     section: str | None = None
+    exclude_categories: list[str] = Field(default_factory=list)
+    exclude_authors: list[str] = Field(default_factory=list)
+    exclude_title_patterns: list[str] = Field(default_factory=list)
 
     @property
     def url_str(self) -> str:
@@ -32,8 +35,8 @@ class Article(BaseModel):
 
 class DigestStory(BaseModel):
     section: str
-    lead: str
-    rest: str
+    sentence: str
+    highlight: str = ""
     source_name: str
     source_url: str
     published_at: datetime | None = None

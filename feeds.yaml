@@ -2,13 +2,27 @@ feeds:
   - {id: techcrunch, name: TechCrunch, url: "https://techcrunch.com/feed/", section: tech}
   - {id: arstechnica, name: Ars Technica, url: "https://feeds.arstechnica.com/arstechnica/index", section: tech}
   - {id: theverge, name: The Verge, url: "https://www.theverge.com/rss/index.xml", section: tech}
-  - {id: wired, name: Wired, url: "https://www.wired.com/feed/rss", section: tech}
+  - {id: wired_business, name: Wired Business, url: "https://www.wired.com/feed/category/business/latest/rss", section: tech}
+  - {id: wired_security, name: Wired Security, url: "https://www.wired.com/feed/category/security/latest/rss", section: tech}
   - {id: engadget, name: Engadget, url: "https://www.engadget.com/rss.xml", section: tech}
   - {id: hackernews, name: Hacker News, url: "https://hnrss.org/frontpage", section: tech}
   - {id: bbc_world, name: BBC News, url: "http://feeds.bbci.co.uk/news/world/rss.xml", section: political}
   - {id: npr, name: NPR, url: "https://feeds.npr.org/1001/rss.xml", section: political}
   - {id: politico, name: Politico, url: "https://rss.politico.com/politics-news.xml", section: political}
   - {id: thehill, name: The Hill, url: "https://thehill.com/feed/", section: political}
-  - {id: aljazeera, name: Al Jazeera, url: "https://www.aljazeera.com/xml/rss/all.xml", section: political}
-  - {id: marketwatch, name: MarketWatch, url: "https://www.marketwatch.com/rss/topstories", section: finance}
+  - id: aljazeera
+    name: Al Jazeera
+    url: "https://www.aljazeera.com/xml/rss/all.xml"
+    section: political
+    exclude_categories: ["Sport", "Show Types"]
+  - id: marketwatch
+    name: MarketWatch
+    url: "https://www.marketwatch.com/rss/topstories"
+    section: finance
+    exclude_authors: ["Quentin Fottrell"]
   - {id: cnbc_business, name: CNBC Business, url: "https://www.cnbc.com/id/10000664/device/rss/rss.html", section: finance}
+  - id: investing_com
+    name: Investing.com
+    url: "https://www.investing.com/rss/news.rss"
+    section: finance
+    exclude_title_patterns: ["^Trading Day:"]

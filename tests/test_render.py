@@ -8,25 +8,45 @@ from news_digest.schemas import DailyDigest, DigestStory
 
 _SECTION_STORIES: dict[str, list[tuple[str, str, str, str]]] = {
     "tech": [
-        ("OpenAI released GPT-5.2 Turbo", "with a 2x inference speed improvement.", "TechCrunch", "https://techcrunch.com/openai-gpt-5-2-turbo"),
-        ("Apple confirmed on-device Siri", "is coming in iOS 20.", "The Verge", "https://theverge.com/apple-on-device-siri"),
-        ("Nvidia passed $4 trillion", "in market cap for the first time.", "Ars Technica", "https://arstechnica.com/nvidia-4-trillion"),
-        ("Meta released Llama 5", "with improved reasoning benchmarks.", "Wired", "https://wired.com/meta-llama-5"),
-        ("Amazon unveiled a new AI chip", "aimed at reducing inference costs.", "Reuters", "https://reuters.com/amazon-ai-chip"),
+        (
+            "OpenAI released GPT-5.2 Turbo with a 2x inference speed improvement.",
+            "2x inference speed",
+            "TechCrunch",
+            "https://techcrunch.com/openai-gpt-5-2-turbo",
+        ),
+        ("Apple confirmed on-device Siri is coming in iOS 20.", "iOS 20", "The Verge", "https://theverge.com/apple-on-device-siri"),
+        (
+            "Nvidia passed $4 trillion in market cap for the first time.",
+            "$4 trillion",
+            "Ars Technica",
+            "https://arstechnica.com/nvidia-4-trillion",
+        ),
+        ("Meta released Llama 5 with improved reasoning benchmarks.", "Llama 5", "Wired", "https://wired.com/meta-llama-5"),
+        ("Amazon unveiled a new AI chip aimed at reducing inference costs.", "", "Reuters", "https://reuters.com/amazon-ai-chip"),
     ],
     "political": [
-        ("Senate passed the funding bill", "in a 67-33 vote.", "The Hill", "https://thehill.com/senate-funding-bill"),
-        ("White House set a new tariff schedule", "effective Nov 1.", "BBC", "https://bbc.com/new-tariff-schedule"),
-        ("A federal judge blocked the order", "on immigration enforcement.", "Al Jazeera", "https://aljazeera.com/judge-blocked-order"),
-        ("Governor signed the new budget", "ahead of the fiscal deadline.", "AP", "https://apnews.com/governor-signed-budget"),
-        ("An election oversight board formed", "to review ballot procedures.", "NPR", "https://npr.org/election-oversight-board"),
+        ("Senate passed the funding bill in a 67-33 vote.", "67-33 vote", "The Hill", "https://thehill.com/senate-funding-bill"),
+        (
+            "White House set a new tariff schedule effective Nov 1.",
+            "Nov 1",
+            "BBC",
+            "https://bbc.com/new-tariff-schedule",
+        ),
+        ("A federal judge blocked the order on immigration enforcement.", "", "Al Jazeera", "https://aljazeera.com/judge-blocked-order"),
+        ("Governor signed the new budget ahead of the fiscal deadline.", "", "AP", "https://apnews.com/governor-signed-budget"),
+        ("An election oversight board formed to review ballot procedures.", "", "NPR", "https://npr.org/election-oversight-board"),
     ],
     "finance": [
-        ("The S&P 500 hit a record high", "closing up 1.2%.", "CNBC", "https://cnbc.com/sp500-record-high"),
-        ("The Fed held rates steady", "at 4.25%-4.50%.", "MarketWatch", "https://marketwatch.com/fed-held-rates-steady"),
-        ("Tesla fell 6%", "after missing delivery estimates.", "CNBC", "https://cnbc.com/tesla-fell-6-percent"),
-        ("Oil prices climbed 3%", "on supply concerns.", "Bloomberg", "https://bloomberg.com/oil-prices-climbed"),
-        ("Bank earnings beat estimates", "across major lenders.", "WSJ", "https://wsj.com/bank-earnings-beat-estimates"),
+        (
+            "The S&P 500 hit a record high, closing up 1.2%.",
+            "1.2%",
+            "CNBC",
+            "https://cnbc.com/sp500-record-high",
+        ),
+        ("The Fed held rates steady at 4.25%-4.50%.", "4.25%-4.50%", "MarketWatch", "https://marketwatch.com/fed-held-rates-steady"),
+        ("Tesla fell 6% after missing delivery estimates.", "6%", "CNBC", "https://cnbc.com/tesla-fell-6-percent"),
+        ("Oil prices climbed 3% on supply concerns.", "3%", "Bloomberg", "https://bloomberg.com/oil-prices-climbed"),
+        ("Bank earnings beat estimates across major lenders.", "", "WSJ", "https://wsj.com/bank-earnings-beat-estimates"),
     ],
 }
 
@@ -37,12 +57,12 @@ def _digest(stories_per_section: int = 1) -> DailyDigest:
         sections[section] = [
             DigestStory(
                 section=section,
-                lead=lead,
-                rest=rest,
+                sentence=sentence,
+                highlight=highlight,
                 source_name=source_name,
                 source_url=source_url,
             )
-            for lead, rest, source_name, source_url in stories[:stories_per_section]
+            for sentence, highlight, source_name, source_url in stories[:stories_per_section]
         ]
     return DailyDigest(
         digest_date="2026-10-11",
@@ -69,8 +89,22 @@ def test_render_html_shows_each_section_with_accent_color_and_source() -> None:
     digest = _digest()  # tech/political/finance sections, one DigestStory each
     html = render_html(digest)
     assert "#2b6cb0" in html and "#c53030" in html and "#2f855a" in html
-    assert "<b>OpenAI released GPT-5.2 Turbo with a 2x inference speed improvement.</b>" in html
+    assert "OpenAI released GPT-5.2 Turbo with a" in html
     assert "TechCrunch" in html
+
+
+def test_render_html_bolds_only_the_highlight_not_the_whole_sentence() -> None:
+    html = render_html(_digest())
+    assert "<b>2x inference speed</b>" in html
+    # Regression guard: the whole-sentence-bold design was tried and rejected
+    # (no visual hierarchy) — only the highlight span should be wrapped in <b>.
+    assert "<b>OpenAI released GPT-5.2 Turbo with a 2x inference speed improvement.</b>" not in html
+    assert "improvement." in html
+
+
+def test_render_html_renders_plain_when_no_highlight() -> None:
+    html = render_html(_digest(stories_per_section=5))
+    assert "Amazon unveiled a new AI chip aimed at reducing inference costs." in html
 
 
 def test_render_html_includes_dark_mode_meta() -> None:
@@ -117,7 +151,6 @@ def test_render_text_includes_sections_sources_and_city_sections() -> None:
         top_city_sections=[_city_section()],
         bottom_city_sections=[_city_section()],
     )
-    assert "OpenAI released GPT-5.2 Turbo" in text
-    assert "with a 2x inference speed improvement." in text
+    assert "OpenAI released GPT-5.2 Turbo with a 2x inference speed improvement." in text
     assert "(TechCrunch)" in text
     assert "广州本地新闻" in text

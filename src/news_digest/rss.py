@@ -57,12 +57,22 @@ def parse_feed(feed: FeedConfig, content: str, limit: int | None = None) -> list
     if parsed.bozo and not parsed.entries:
         raise ValueError(f"Could not parse feed {feed.id}: {parsed.bozo_exception}")
 
+    exclude_categories = {term.lower() for term in feed.exclude_categories}
+    exclude_authors = {author.lower() for author in feed.exclude_authors}
+    exclude_title_patterns = [re.compile(pattern, re.IGNORECASE) for pattern in feed.exclude_title_patterns]
+
     articles: list[Article] = []
     for entry in parsed.entries[:limit]:
         title = strip_html(entry.get("title"))
         raw_summary_html = entry.get("summary") or entry.get("description") or ""
         url = _extract_primary_article_url(entry, raw_summary_html) or entry.get("link") or entry.get("id") or ""
         if not title or not url:
+            continue
+        if exclude_categories and _entry_categories(entry) & exclude_categories:
+            continue
+        if exclude_authors and _entry_author(entry).lower() in exclude_authors:
+            continue
+        if any(pattern.search(title) for pattern in exclude_title_patterns):
             continue
         raw_excerpt = strip_html(raw_summary_html or entry.get("subtitle"))
         source_name = _extract_source_name(entry) or feed.name
@@ -81,6 +91,15 @@ def parse_feed(feed: FeedConfig, content: str, limit: int | None = None) -> list
             )
         )
     return articles
+
+
+def _entry_categories(entry: dict) -> set[str]:
+    tags = entry.get("tags") or []
+    return {strip_html(tag.get("term")).lower() for tag in tags if isinstance(tag, dict) and tag.get("term")}
+
+
+def _entry_author(entry: dict) -> str:
+    return strip_html(entry.get("author") or "")
 
 
 def _extract_source_name(entry: dict) -> str | None:

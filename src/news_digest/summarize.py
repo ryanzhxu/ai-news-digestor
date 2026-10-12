@@ -19,21 +19,25 @@ STORIES_PER_SECTION = 5
 SYSTEM_PROMPT = """You are a factual news editor. For each article you are given, write exactly \
 one sentence that states only what happened, using only facts present in the supplied title and \
 excerpt. Do not add opinion, speculation, analysis, predictions, or language about risk, danger, \
-confidence, or likelihood. Do not invent facts or use outside knowledge. Do not editorialize.
+confidence, or likelihood. Do not invent facts or use outside knowledge. Do not editorialize. Skip \
+personal-advice columns, quotes-as-headlines, opinion pieces, and sports results; summarize only \
+genuine news.
 
-Split your one sentence into two fields:
-- "lead": the first six words of the sentence, verbatim.
-- "rest": the remainder of the sentence, verbatim (including the final period).
+Also pick one short span from inside that sentence to highlight, copied verbatim (exact substring, \
+same spelling and punctuation) from the sentence field. Choose in this priority order: (1) a \
+number, dollar amount, or percentage if the sentence has one, (2) otherwise the named person, \
+company, or place plus the action they took, (3) otherwise a date or deadline. If nothing in the \
+sentence fits any of these, return an empty string for "highlight". The highlight must be 2-6 \
+words and must never be the sentence's first word alone or the whole sentence.
 
-Concatenating "lead" and "rest" with a single space must reproduce the exact sentence. Return one \
-entry per article, matched to that article's source_url. Return only valid JSON matching the \
-requested schema."""
+Return one entry per article, matched to that article's source_url, with fields "sentence" and \
+"highlight". Return only valid JSON matching the requested schema."""
 
 
 class LLMStory(BaseModel):
     source_url: str
-    lead: str
-    rest: str
+    sentence: str
+    highlight: str = ""
 
 
 class LLMOutput(BaseModel):
@@ -43,42 +47,47 @@ class LLMOutput(BaseModel):
 _MIN_SENTENCE_LENGTH = 40
 _MAX_FALLBACK_LENGTH = 280
 
+# Priority order: money, then percentage, then a plain multi-digit number.
+_HIGHLIGHT_PATTERNS = (
+    re.compile(r"\$\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:billion|million|trillion|[BMT]))?", re.IGNORECASE),
+    re.compile(r"\d+(?:\.\d+)?\s?%"),
+    re.compile(r"\b\d[\d,]{2,}(?:\.\d+)?\b"),
+)
 
-def deterministic_lead_rest(article: Article) -> tuple[str, str]:
-    """Split the first sentence of the article's text into a lead (~6 words) and the rest."""
+
+def deterministic_sentence(article: Article) -> str:
+    """Return the first sentence of the article's text, long enough to stand on its own."""
     text = (article.summary_text or article.raw_excerpt or article.title or "").strip()
     if not text:
-        return "", ""
+        return ""
 
-    first_sentence = None
     search_start = 0
     while True:
         match = re.search(r"[.!?](?=\s|$)", text[search_start:])
         if match is None:
-            first_sentence = None
-            break
+            return text[:_MAX_FALLBACK_LENGTH].strip()
         end = search_start + match.end()
         candidate = text[:end].strip()
         if len(candidate) >= _MIN_SENTENCE_LENGTH:
-            first_sentence = candidate
-            break
+            return candidate
         search_start = end
 
-    if first_sentence is None:
-        first_sentence = text[:_MAX_FALLBACK_LENGTH].strip()
 
-    words = first_sentence.split(" ")
-    lead = " ".join(words[:6]).strip()
-    rest = " ".join(words[6:]).strip()
-    return lead, rest
+def deterministic_highlight(sentence: str) -> str:
+    """Pick a number/stat span to highlight; empty if the sentence has none."""
+    for pattern in _HIGHLIGHT_PATTERNS:
+        match = pattern.search(sentence)
+        if match:
+            return match.group(0).strip()
+    return ""
 
 
 def _deterministic_story(article: Article, section: str) -> DigestStory:
-    lead, rest = deterministic_lead_rest(article)
+    sentence = deterministic_sentence(article)
     return DigestStory(
         section=section,
-        lead=lead,
-        rest=rest,
+        sentence=sentence,
+        highlight=deterministic_highlight(sentence),
         source_name=article.source_name,
         source_url=article.url,
         published_at=article.published_at,
@@ -144,7 +153,10 @@ def _merge_llm_stories(
             if llm_story is None:
                 merged_section.append(story)
             else:
-                merged_section.append(story.model_copy(update={"lead": llm_story.lead, "rest": llm_story.rest}))
+                highlight = llm_story.highlight if llm_story.highlight in llm_story.sentence else ""
+                merged_section.append(
+                    story.model_copy(update={"sentence": llm_story.sentence, "highlight": highlight})
+                )
         merged[section] = merged_section
     return merged
 
@@ -161,8 +173,9 @@ def _build_llm_prompt(articles: list[Article]) -> str:
     return json.dumps(
         {
             "instructions": (
-                "For each article below, write exactly one factual sentence split into lead "
-                "(first six words) and rest (remainder), matched by source_url."
+                "For each article below, write exactly one factual sentence and pick a short "
+                "highlight span inside it (a number/amount/percentage, else a named entity plus "
+                "its action, else a date), matched by source_url."
             ),
             "articles": payload,
             "response_schema": LLMOutput.model_json_schema(),

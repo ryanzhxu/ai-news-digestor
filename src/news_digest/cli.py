@@ -203,7 +203,7 @@ def format_demo_summary(result: RunResult) -> str:
     for section, stories in result.digest.sections.items():
         lines.extend(["", f"{section.title()}:"])
         for story in stories:
-            lines.append(f"{story.lead} {story.rest} ({story.source_name})")
+            lines.append(f"{story.sentence} ({story.source_name})")
     lines.extend(
         [
             "",

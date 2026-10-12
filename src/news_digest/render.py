@@ -49,7 +49,7 @@ _HTML_TEMPLATE = """<!doctype html>
         </tr>
         {% for story in stories %}
         <tr>
-          <td class="item"><b>{{ story.lead }} {{ story.rest }}</b><span class="cap"><a href="{{ story.source_url }}">{{ story.source_name }}</a></span></td>
+          <td class="item">{{ story_html(story) | safe }}<span class="cap"><a href="{{ story.source_url }}">{{ story.source_name }}</a></span></td>
         </tr>
         {% endfor %}
       </table>
@@ -71,6 +71,7 @@ def render_html(
         digest=digest,
         section_colors=_SECTION_COLORS,
         section_labels=_SECTION_LABELS,
+        story_html=_render_story_html,
     )
 
     top_city_sections = top_city_sections or []
@@ -109,7 +110,15 @@ def render_text(
 
 
 def _story_text_line(story: DigestStory) -> str:
-    return f"{story.lead} {story.rest} ({story.source_name})"
+    return f"{story.sentence} ({story.source_name})"
+
+
+def _render_story_html(story: DigestStory) -> str:
+    sentence, highlight = story.sentence, story.highlight
+    if highlight and highlight in sentence:
+        before, _, after = sentence.partition(highlight)
+        return f"{_escape_html(before)}<b>{_escape_html(highlight)}</b>{_escape_html(after)}"
+    return _escape_html(sentence)
 
 
 def _minify(html: str) -> str:

@@ -47,6 +47,47 @@ def test_duplicate_article_detection() -> None:
     assert openai_article.source_id == "primary:primary"
 
 
+def test_parse_feed_excludes_by_category_author_and_title_pattern() -> None:
+    content = """<?xml version="1.0"?>
+    <rss version="2.0"><channel>
+      <item>
+        <title>Kept hard news story</title>
+        <link>https://example.com/kept</link>
+        <description>A real news item.</description>
+        <category>News</category>
+      </item>
+      <item>
+        <title>Match result nobody asked for</title>
+        <link>https://example.com/sports</link>
+        <description>A sports recap.</description>
+        <category>Sport</category>
+      </item>
+      <item>
+        <title>An advice column</title>
+        <link>https://example.com/advice</link>
+        <description>Dear reader...</description>
+        <author>Quentin Fottrell</author>
+      </item>
+      <item>
+        <title>Trading Day: Fog of war</title>
+        <link>https://example.com/trading-day</link>
+        <description></description>
+      </item>
+    </channel></rss>
+    """
+    feed = FeedConfig(
+        id="curated",
+        name="Curated",
+        url="https://example.com/feed.xml",
+        section="finance",
+        exclude_categories=["Sport"],
+        exclude_authors=["Quentin Fottrell"],
+        exclude_title_patterns=["^Trading Day:"],
+    )
+    articles = parse_feed(feed, content)
+    assert [article.title for article in articles] == ["Kept hard news story"]
+
+
 def test_duplicate_article_detection_by_title_across_different_urls() -> None:
     """Different sources with different URLs but the same headline should dedupe by title."""
     bbc = Article(
