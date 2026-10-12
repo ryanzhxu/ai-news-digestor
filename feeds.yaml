@@ -1,26 +1,14 @@
 feeds:
-  - id: openai_news
-    name: OpenAI News
-    url: https://openai.com/news/rss.xml
-    source_tier: 1
-    category: primary
-  - id: google_ai_blog
-    name: Google AI Blog
-    url: https://blog.google/innovation-and-ai/technology/ai/rss/
-    source_tier: 1
-    category: primary
-  - id: deepmind_blog
-    name: Google DeepMind Blog
-    url: https://deepmind.google/blog/rss.xml
-    source_tier: 1
-    category: primary
-  - id: huggingface_blog
-    name: Hugging Face Blog
-    url: https://huggingface.co/blog/feed.xml
-    source_tier: 1
-    category: primary
-  - id: techcrunch_ai
-    name: TechCrunch AI
-    url: https://techcrunch.com/category/artificial-intelligence/feed/
-    source_tier: 2
-    category: secondary
+  - {id: techcrunch, name: TechCrunch, url: "https://techcrunch.com/feed/", section: tech}
+  - {id: arstechnica, name: Ars Technica, url: "https://feeds.arstechnica.com/arstechnica/index", section: tech}
+  - {id: theverge, name: The Verge, url: "https://www.theverge.com/rss/index.xml", section: tech}
+  - {id: wired, name: Wired, url: "https://www.wired.com/feed/rss", section: tech}
+  - {id: engadget, name: Engadget, url: "https://www.engadget.com/rss.xml", section: tech}
+  - {id: hackernews, name: Hacker News, url: "https://hnrss.org/frontpage", section: tech}
+  - {id: bbc_world, name: BBC News, url: "http://feeds.bbci.co.uk/news/world/rss.xml", section: political}
+  - {id: npr, name: NPR, url: "https://feeds.npr.org/1001/rss.xml", section: political}
+  - {id: politico, name: Politico, url: "https://rss.politico.com/politics-news.xml", section: political}
+  - {id: thehill, name: The Hill, url: "https://thehill.com/feed/", section: political}
+  - {id: aljazeera, name: Al Jazeera, url: "https://www.aljazeera.com/xml/rss/all.xml", section: political}
+  - {id: marketwatch, name: MarketWatch, url: "https://www.marketwatch.com/rss/topstories", section: finance}
+  - {id: cnbc_business, name: CNBC Business, url: "https://www.cnbc.com/id/10000664/device/rss/rss.html", section: finance}
