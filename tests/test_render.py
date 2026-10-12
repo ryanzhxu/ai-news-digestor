@@ -4,78 +4,104 @@ from datetime import UTC, datetime
 
 from news_digest.city_digest import CitySection
 from news_digest.render import render_html, render_text
-from news_digest.schemas import Claim, DailyDigest, DigestStory
+from news_digest.schemas import DailyDigest, DigestStory
+
+_SECTION_STORIES: dict[str, list[tuple[str, str, str, str]]] = {
+    "tech": [
+        ("OpenAI released GPT-5.2 Turbo", "with a 2x inference speed improvement.", "TechCrunch", "https://techcrunch.com/openai-gpt-5-2-turbo"),
+        ("Apple confirmed on-device Siri", "is coming in iOS 20.", "The Verge", "https://theverge.com/apple-on-device-siri"),
+        ("Nvidia passed $4 trillion", "in market cap for the first time.", "Ars Technica", "https://arstechnica.com/nvidia-4-trillion"),
+        ("Meta released Llama 5", "with improved reasoning benchmarks.", "Wired", "https://wired.com/meta-llama-5"),
+        ("Amazon unveiled a new AI chip", "aimed at reducing inference costs.", "Reuters", "https://reuters.com/amazon-ai-chip"),
+    ],
+    "political": [
+        ("Senate passed the funding bill", "in a 67-33 vote.", "The Hill", "https://thehill.com/senate-funding-bill"),
+        ("White House set a new tariff schedule", "effective Nov 1.", "BBC", "https://bbc.com/new-tariff-schedule"),
+        ("A federal judge blocked the order", "on immigration enforcement.", "Al Jazeera", "https://aljazeera.com/judge-blocked-order"),
+        ("Governor signed the new budget", "ahead of the fiscal deadline.", "AP", "https://apnews.com/governor-signed-budget"),
+        ("An election oversight board formed", "to review ballot procedures.", "NPR", "https://npr.org/election-oversight-board"),
+    ],
+    "finance": [
+        ("The S&P 500 hit a record high", "closing up 1.2%.", "CNBC", "https://cnbc.com/sp500-record-high"),
+        ("The Fed held rates steady", "at 4.25%-4.50%.", "MarketWatch", "https://marketwatch.com/fed-held-rates-steady"),
+        ("Tesla fell 6%", "after missing delivery estimates.", "CNBC", "https://cnbc.com/tesla-fell-6-percent"),
+        ("Oil prices climbed 3%", "on supply concerns.", "Bloomberg", "https://bloomberg.com/oil-prices-climbed"),
+        ("Bank earnings beat estimates", "across major lenders.", "WSJ", "https://wsj.com/bank-earnings-beat-estimates"),
+    ],
+}
 
 
-def _digest() -> DailyDigest:
-    claim = Claim(
-        text="OpenAI published a safety report.",
-        article_ids=["a1"],
-        support_level="verified_by_primary_source",
-        confidence=0.7,
-        risk_score=0.3,
-        risk_label="Low",
-        sources_checked=2,
-        corroborating_sources=1,
-        unverified=False,
-        notes="primary-source coverage present",
-    )
-    story = DigestStory(
-        title="OpenAI releases a new agent safety report",
-        why_it_matters="It affects safety review practices.",
-        bullets=["OpenAI published the report.", "Developers can review evaluation details."],
-        category="Research",
-        source_tier_label="Tier 1 / Primary source",
-        confidence=0.7,
-        confidence_label="Medium",
-        unverified=False,
-        source_urls=["https://example.com/openai-agent-safety-report"],
-        claims=[claim],
-    )
+def _digest(stories_per_section: int = 1) -> DailyDigest:
+    sections: dict[str, list[DigestStory]] = {}
+    for section, stories in _SECTION_STORIES.items():
+        sections[section] = [
+            DigestStory(
+                section=section,
+                lead=lead,
+                rest=rest,
+                source_name=source_name,
+                source_url=source_url,
+            )
+            for lead, rest, source_name, source_url in stories[:stories_per_section]
+        ]
     return DailyDigest(
-        digest_date="2026-05-22",
-        generated_at=datetime(2026, 5, 22, 16, tzinfo=UTC),
+        digest_date="2026-10-11",
+        generated_at=datetime(2026, 10, 11, 9, tzinfo=UTC),
         model="gemini-2.5-flash",
-        top_stories=[story],
-        sections={"Research": [story]},
-        unverified_watchlist=[],
-        feed_status={"openai_news": "ok: 1 articles"},
+        sections=sections,
+        feed_status={"techcrunch": "ok: 5 articles"},
     )
 
 
-def test_render_html_and_text() -> None:
-    digest = _digest()
-
-    html = render_html(digest)
-    text = render_text(digest)
-
-    assert "OpenAI releases a new agent safety report" in html
-    assert "Sources checked: 2" in html
-    assert "Risk: Low (0.30)" in text
-    assert "Fact check: 2 source(s) checked, 1 corroborating source(s)" in text
-    assert "https://example.com/openai-agent-safety-report" in html
-    assert "Source Notes" in text
-    assert "openai_news: ok: 1 articles" in text
-
-
-def test_render_with_optional_city_section() -> None:
-    digest = _digest()
-    city_section = CitySection(
-        city_name_cn="四会（肇庆）",
-        generated_at=datetime(2026, 5, 27, 8, tzinfo=UTC),
-        summaries_cn=[
-            "四会发布新的产业协同计划：当地园区将推进配套升级。",
-            "肇庆交通优化方案公布：四会周边通勤效率有望改善。",
-        ],
-        source_urls=["https://example.cn/a", "https://example.cn/b"],
-        feed_status={"zhaoqing_gov": "ok: 2 articles"},
+def _city_section() -> CitySection:
+    return CitySection(
+        city_name_cn="广州",
+        generated_at=datetime(2026, 10, 11, 8, tzinfo=UTC),
+        summaries_cn=["广州地铁新线路开通，覆盖多个新区。"],
+        source_urls=["https://example.cn/guangzhou-metro"],
+        feed_status={"guangzhou_gov": "ok: 1 articles"},
         model_used="gemini-2.5-flash",
         model_failed=False,
     )
 
-    html = render_html(digest, city_section=city_section)
-    text = render_text(digest, city_section=city_section)
 
-    assert "四会（肇庆）本地新闻（中文）" in html
-    assert "四会（肇庆）本地新闻（中文）" in text
-    assert "四会发布新的产业协同计划" in text
+def test_render_html_shows_each_section_with_accent_color_and_source() -> None:
+    digest = _digest()  # tech/political/finance sections, one DigestStory each
+    html = render_html(digest)
+    assert "#2b6cb0" in html and "#c53030" in html and "#2f855a" in html
+    assert "<b>OpenAI released GPT-5.2 Turbo</b>" in html
+    assert "TechCrunch" in html
+
+
+def test_render_html_includes_dark_mode_meta() -> None:
+    assert 'name="color-scheme" content="light dark"' in render_html(_digest())
+
+
+def test_render_html_stays_well_under_gmail_clip_threshold() -> None:
+    digest = _digest(stories_per_section=5)  # 15 stories total
+    assert len(render_html(digest).encode("utf-8")) < 90_000
+
+
+def test_render_html_with_city_section_still_inserts_at_anchor() -> None:
+    html = render_html(_digest(), bottom_city_sections=[_city_section()])
+    assert "广州本地新闻" in html
+
+
+def test_render_html_handles_empty_section_without_crashing() -> None:
+    digest = _digest()
+    digest.sections["finance"] = []
+    html = render_html(digest)
+    assert "Finance" in html
+    assert "#2f855a" in html
+
+
+def test_render_text_includes_sections_sources_and_city_sections() -> None:
+    text = render_text(
+        _digest(),
+        top_city_sections=[_city_section()],
+        bottom_city_sections=[_city_section()],
+    )
+    assert "OpenAI released GPT-5.2 Turbo" in text
+    assert "with a 2x inference speed improvement." in text
+    assert "(TechCrunch)" in text
+    assert "广州本地新闻" in text
