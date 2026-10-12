@@ -7,7 +7,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date
 
-from news_digest.city_digest import CitySection, build_city_section
+from news_digest.city_digest import CitySection
 from news_digest.config import Settings, resolve_project_path
 from news_digest.emailer import send_digest_email
 from news_digest.feeds import load_feed_configs
@@ -15,9 +15,9 @@ from news_digest.gemini_client import GeminiClient
 from news_digest.ingest import FeedIngestError, IngestResult, fetch_articles, validate_feeds
 from news_digest.logging_setup import setup_logging
 from news_digest.render import render_html, render_text
-from news_digest.schemas import DailyDigest, FeedConfig
+from news_digest.schemas import Article, DailyDigest, FeedConfig
 from news_digest.storage import store_outputs
-from news_digest.summarize import build_daily_digest
+from news_digest.summarize import SECTIONS, build_daily_digest
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,6 @@ class RunResult:
     output_paths: dict[str, str]
     email_sent: bool
     storage_errors: list[str]
-    city_section: CitySection | None = None
     top_city_sections: list[CitySection] | None = None
     bottom_city_sections: list[CitySection] | None = None
     email_error: str | None = None
@@ -64,69 +63,64 @@ async def run_once(
             timeout_seconds=settings.request_timeout_seconds + 25,
         )
 
+    articles_by_section: dict[str, list[Article]] = {section: [] for section in SECTIONS}
+    for article in ingest_result.articles:
+        if article.section not in articles_by_section:
+            logger.warning(
+                "Skipping article with unrecognized section",
+                extra={"article_id": article.id, "section": article.section},
+            )
+            continue
+        articles_by_section[article.section].append(article)
+
     digest = await build_daily_digest(
-        articles=ingest_result.articles,
+        articles_by_section=articles_by_section,
         feed_status=ingest_result.feed_status,
         digest_date=digest_date,
         model=settings.gemini_model,
         gemini_client=gemini_client,
     )
-    city_section: CitySection | None = None
     top_city_sections: list[CitySection] = []
     bottom_city_sections: list[CitySection] = []
-    if settings.hong_kong_ttp_section_enabled:
-        try:
-            hk_section = await build_city_section(
-                city_name_cn="香港高才通（TTPS）追踪",
-                city_feeds_file=resolve_project_path(settings.hong_kong_ttp_feeds_file),
-                timeout_seconds=settings.request_timeout_seconds,
-                max_articles_per_feed=settings.max_articles_per_feed,
-                max_stories=settings.city_max_stories,
-                model=settings.gemini_model,
-                gemini_client=None,
-                keyword_pattern=r"(高才通|TTPS|Top Talent Pass|Hong Kong)",
-                prompt_focus="重点关注香港高才通（TTPS）相关进展、资格、政策变化、续签与落地信息。",
-            )
-            if hk_section is not None:
-                top_city_sections.append(hk_section)
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Hong Kong TTPS section generation failed", extra={"error": str(exc)})
 
-    if settings.guangzhou_section_enabled:
-        try:
-            gz_section = await build_city_section(
-                city_name_cn="广州本地新闻（中文）",
-                city_feeds_file=resolve_project_path(settings.guangzhou_feeds_file),
-                timeout_seconds=settings.request_timeout_seconds,
-                max_articles_per_feed=settings.max_articles_per_feed,
-                max_stories=settings.city_max_stories,
-                model=settings.gemini_model,
-                gemini_client=None,
-                keyword_pattern=r"(广州|Guangzhou|穗)",
-                prompt_focus="聚焦广州本地动态、民生、产业、交通与政策。",
-            )
-            if gz_section is not None:
-                bottom_city_sections.append(gz_section)
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Guangzhou section generation failed", extra={"error": str(exc)})
+    # Guangzhou/Hong Kong TTP sections are disabled; uncomment this block and set the matching *_section_enabled flag to re-enable.
+    # if settings.hong_kong_ttp_section_enabled:
+    #     try:
+    #         hk_section = await build_city_section(
+    #             city_name_cn="香港高才通（TTPS）追踪",
+    #             city_feeds_file=resolve_project_path(settings.hong_kong_ttp_feeds_file),
+    #             timeout_seconds=settings.request_timeout_seconds,
+    #             max_articles_per_feed=settings.max_articles_per_feed,
+    #             max_stories=settings.city_max_stories,
+    #             model=settings.gemini_model,
+    #             gemini_client=None,
+    #             keyword_pattern=r"(高才通|TTPS|Top Talent Pass|Hong Kong)",
+    #             prompt_focus="重点关注香港高才通（TTPS）相关进展、资格、政策变化、续签与落地信息。",
+    #         )
+    #         if hk_section is not None:
+    #             top_city_sections.append(hk_section)
+    #     except Exception as exc:  # noqa: BLE001
+    #         logger.warning("Hong Kong TTPS section generation failed", extra={"error": str(exc)})
 
-    if settings.city_section_enabled:
-        try:
-            city_section = await build_city_section(
-                city_name_cn=settings.city_name_cn,
-                city_feeds_file=resolve_project_path(settings.city_feeds_file),
-                timeout_seconds=settings.request_timeout_seconds,
-                max_articles_per_feed=settings.max_articles_per_feed,
-                max_stories=settings.city_max_stories,
-                model=settings.gemini_model,
-                gemini_client=None,
-            )
-        except Exception as exc:  # noqa: BLE001 - city section must never break core digest flow
-            logger.warning("City section generation failed", extra={"error": str(exc)})
-            city_section = None
+    # Guangzhou/Hong Kong TTP sections are disabled; uncomment this block and set the matching *_section_enabled flag to re-enable.
+    # if settings.guangzhou_section_enabled:
+    #     try:
+    #         gz_section = await build_city_section(
+    #             city_name_cn="广州本地新闻（中文）",
+    #             city_feeds_file=resolve_project_path(settings.guangzhou_feeds_file),
+    #             timeout_seconds=settings.request_timeout_seconds,
+    #             max_articles_per_feed=settings.max_articles_per_feed,
+    #             max_stories=settings.city_max_stories,
+    #             model=settings.gemini_model,
+    #             gemini_client=None,
+    #             keyword_pattern=r"(广州|Guangzhou|穗)",
+    #             prompt_focus="聚焦广州本地动态、民生、产业、交通与政策。",
+    #         )
+    #         if gz_section is not None:
+    #             bottom_city_sections.append(gz_section)
+    #     except Exception as exc:  # noqa: BLE001
+    #         logger.warning("Guangzhou section generation failed", extra={"error": str(exc)})
 
-    if city_section is not None:
-        bottom_city_sections.append(city_section)
     html_body = render_html(
         digest,
         top_city_sections=top_city_sections,
@@ -169,7 +163,6 @@ async def run_once(
         output_paths={name: str(path) for name, path in storage.local_paths.items()},
         email_sent=email_sent,
         storage_errors=storage.errors,
-        city_section=city_section,
         top_city_sections=top_city_sections,
         bottom_city_sections=bottom_city_sections,
         email_error=email_error,
@@ -207,19 +200,10 @@ def format_demo_summary(result: RunResult) -> str:
         "Feed status:",
     ]
     lines.extend(f"- {feed_id}: {status}" for feed_id, status in result.digest.feed_status.items())
-    lines.extend(["", "Top stories:"])
-    for index, story in enumerate(result.digest.top_stories, start=1):
-        claim = story.claims[0] if story.claims else None
-        fact_check = (
-            f", risk {claim.risk_label} ({claim.risk_score:.2f}), "
-            f"{claim.sources_checked} source(s) checked"
-            if claim
-            else ""
-        )
-        lines.append(
-            f"{index}. {story.title} "
-            f"[confidence {story.confidence_label} ({story.confidence:.2f}){fact_check}]"
-        )
+    for section, stories in result.digest.sections.items():
+        lines.extend(["", f"{section.title()}:"])
+        for story in stories:
+            lines.append(f"{story.lead} {story.rest} ({story.source_name})")
     lines.extend(
         [
             "",
