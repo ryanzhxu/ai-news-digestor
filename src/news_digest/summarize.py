@@ -24,11 +24,25 @@ personal-advice columns, quotes-as-headlines, opinion pieces, and sports results
 genuine news.
 
 Also pick one short span from inside that sentence to highlight, copied verbatim (exact substring, \
-same spelling and punctuation) from the sentence field. Choose in this priority order: (1) a \
-number, dollar amount, or percentage if the sentence has one, (2) otherwise the named person, \
-company, or place plus the action they took, (3) otherwise a date or deadline. If nothing in the \
-sentence fits any of these, return an empty string for "highlight". The highlight must be 2-6 \
-words and must never be the sentence's first word alone or the whole sentence.
+same spelling and punctuation) from the sentence field. Choose in this priority order:
+(1) a number, dollar amount, or percentage if the sentence has one.
+(2) otherwise, if the sentence reports a concrete action someone took (acquired, fired, resigned, \
+sued, banned, launched, pleaded guilty, and similar), the named person/company/place plus that \
+action.
+(3) otherwise, if the sentence reports a statement or speech act (said, announced, called for, \
+warned, urged, confirmed, pledged, vowed, declared, and similar), highlight the substantive \
+content of what was said - the stakes, consequence, deadline, or named event it refers to - NOT \
+the "[person] + [reporting verb]" span. Only highlight the person+verb span if there is no \
+substantive content after the reporting verb.
+(4) otherwise a date or deadline.
+If nothing in the sentence fits any of these, return an empty string for "highlight". The \
+highlight must be 2-6 words and must never be the sentence's first word alone or the whole \
+sentence.
+
+Worked example for rule 3: sentence "Canadian Prime Minister Mark Carney delivered a Thanksgiving \
+call for national unity one week ahead of Alberta's vote on secession." should highlight "national \
+unity one week ahead of Alberta's vote on secession" (the actual news and stakes), not "Mark Carney \
+delivered a Thanksgiving call" (just the attribution).
 
 Return one entry per article, matched to that article's source_url, with fields "sentence" and \
 "highlight". Return only valid JSON matching the requested schema."""

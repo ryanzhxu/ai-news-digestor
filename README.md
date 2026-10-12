@@ -4,7 +4,7 @@ Standalone Python project that fetches Tech, Political, and Finance RSS feeds, d
 
 ## What It Does
 
-- Fetches 13 configurable RSS feeds from `feeds.yaml`, grouped into three sections: Tech, Political, and Finance.
+- Fetches 14 configurable RSS feeds from `feeds.yaml`, grouped into three sections: Tech, Political, and Finance. Some feeds filter out specific categories, authors, or title patterns at ingestion (see below) to keep non-news content (sports results, lifestyle pieces, advice columns) out of the digest.
 - Normalizes and deduplicates articles, then selects the top stories per section.
 - Summarizes each selected story into exactly one fact-only sentence via a single batched Gemini call.
 - Falls back to deterministic summaries when Gemini is unavailable.
@@ -15,26 +15,39 @@ Standalone Python project that fetches Tech, Political, and Finance RSS feeds, d
 
 ## Current Default Feeds
 
-13 sources grouped by section:
+14 sources grouped by section. A feed entry can carry `exclude_categories`, `exclude_authors`, and/or
+`exclude_title_patterns` (regex) to drop non-news items at ingestion — see `feeds.yaml` for the exact
+values.
 
 **Tech**
 - TechCrunch: `https://techcrunch.com/feed/`
 - Ars Technica: `https://feeds.arstechnica.com/arstechnica/index`
 - The Verge: `https://www.theverge.com/rss/index.xml`
-- Wired: `https://www.wired.com/feed/rss`
+- Wired Business: `https://www.wired.com/feed/category/business/latest/rss`
+- Wired Security: `https://www.wired.com/feed/category/security/latest/rss` (Wired's general feed and its
+  Gear/Culture verticals were dropped — they carry lifestyle/beauty content unrelated to tech news)
 - Engadget: `https://www.engadget.com/rss.xml`
-- Hacker News: `https://hnrss.org/frontpage` (RSS mirror of Hacker News' front page, used instead of the official JSON API so it fits the existing RSS-only ingestion pipeline)
+
+Hacker News was tried here and removed: its RSS items for link posts carry no article excerpt at all
+(just link/points/comment metadata), and HN's own submission guidelines explicitly define its front page
+as curated for intellectual curiosity rather than news ("if they'd cover it on TV news, it's probably
+off-topic") — structurally the wrong kind of source for a one-fact-per-story news digest.
 
 **Political**
 - BBC News: `http://feeds.bbci.co.uk/news/world/rss.xml`
 - NPR: `https://feeds.npr.org/1001/rss.xml`
 - Politico: `https://rss.politico.com/politics-news.xml`
 - The Hill: `https://thehill.com/feed/`
-- Al Jazeera: `https://www.aljazeera.com/xml/rss/all.xml`
+- Al Jazeera: `https://www.aljazeera.com/xml/rss/all.xml` (excludes the `Sport` and `Show Types`
+  categories — Al Jazeera has no narrower politics-only feed, so sports results are filtered out
+  client-side instead)
 
 **Finance**
-- MarketWatch: `https://www.marketwatch.com/rss/topstories`
+- MarketWatch: `https://www.marketwatch.com/rss/topstories` (excludes the "Quentin Fottrell" byline —
+  MarketWatch's Moneyist personal-finance advice column, not market news)
 - CNBC Business: `https://www.cnbc.com/id/10000664/device/rss/rss.html`
+- Investing.com: `https://www.investing.com/rss/news.rss` (excludes titles matching `^Trading Day:` — a
+  recurring Reuters roundup column syndicated with an empty body)
 
 Replace or add feeds in `feeds.yaml` as needed.
 

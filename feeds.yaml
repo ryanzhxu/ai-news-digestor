@@ -5,7 +5,6 @@ feeds:
   - {id: wired_business, name: Wired Business, url: "https://www.wired.com/feed/category/business/latest/rss", section: tech}
   - {id: wired_security, name: Wired Security, url: "https://www.wired.com/feed/category/security/latest/rss", section: tech}
   - {id: engadget, name: Engadget, url: "https://www.engadget.com/rss.xml", section: tech}
-  - {id: hackernews, name: Hacker News, url: "https://hnrss.org/frontpage", section: tech}
   - {id: bbc_world, name: BBC News, url: "http://feeds.bbci.co.uk/news/world/rss.xml", section: political}
   - {id: npr, name: NPR, url: "https://feeds.npr.org/1001/rss.xml", section: political}
   - {id: politico, name: Politico, url: "https://rss.politico.com/politics-news.xml", section: political}
