@@ -13,7 +13,6 @@ import feedparser
 from news_digest.schemas import Article, FeedConfig
 
 _HTML_RE = re.compile(r"<[^>]+>")
-_IMG_RE = re.compile(r"""<img[^>]+src=["']([^"']+)["']""", re.IGNORECASE)
 _HREF_RE = re.compile(r"""<a[^>]+href=["']([^"']+)["']""", re.IGNORECASE)
 _WHITESPACE_RE = re.compile(r"\s+")
 _TRACKING_PARAMS = {"fbclid", "gclid", "mc_cid", "mc_eid"}
@@ -66,14 +65,8 @@ def parse_feed(feed: FeedConfig, content: str, limit: int | None = None) -> list
         if not title or not url:
             continue
         raw_excerpt = strip_html(raw_summary_html or entry.get("subtitle"))
-        image_url = _extract_image_url(entry)
         source_name = _extract_source_name(entry) or feed.name
         source_id = _source_id(feed.id, source_name)
-        tags = [
-            strip_html(tag.get("term"))
-            for tag in entry.get("tags", [])
-            if isinstance(tag, dict) and tag.get("term")
-        ]
         articles.append(
             Article(
                 id=article_id(url, title),
@@ -81,43 +74,13 @@ def parse_feed(feed: FeedConfig, content: str, limit: int | None = None) -> list
                 url=canonicalize_url(url),
                 source_id=source_id,
                 source_name=source_name,
-                source_tier=feed.source_tier,
+                section=feed.section,
                 published_at=parse_entry_datetime(entry),
                 summary_text=raw_excerpt[:700] if raw_excerpt else None,
                 raw_excerpt=raw_excerpt or None,
-                image_url=image_url,
-                tags=tags,
             )
         )
     return articles
-
-
-def _extract_image_url(entry: dict) -> str | None:
-    media_thumbnail = entry.get("media_thumbnail")
-    if isinstance(media_thumbnail, list):
-        for item in media_thumbnail:
-            if isinstance(item, dict) and item.get("url"):
-                return canonicalize_url(str(item["url"]))
-    media_content = entry.get("media_content")
-    if isinstance(media_content, list):
-        for item in media_content:
-            if isinstance(item, dict) and item.get("url"):
-                return canonicalize_url(str(item["url"]))
-    for key in ("summary", "description", "content"):
-        value = entry.get(key)
-        if isinstance(value, str):
-            match = _IMG_RE.search(value)
-            if match:
-                return canonicalize_url(match.group(1))
-        if isinstance(value, list):
-            for chunk in value:
-                if isinstance(chunk, dict):
-                    html_value = chunk.get("value")
-                    if isinstance(html_value, str):
-                        match = _IMG_RE.search(html_value)
-                        if match:
-                            return canonicalize_url(match.group(1))
-    return None
 
 
 def _extract_source_name(entry: dict) -> str | None:
@@ -177,10 +140,6 @@ def deduplicate_articles(articles: list[Article]) -> list[Article]:
     seen: dict[str, Article] = {}
     for article in articles:
         key = canonicalize_url(article.url) or normalize_title(article.title)
-        existing = seen.get(key)
-        if existing is None:
-            seen[key] = article
-            continue
-        if article.source_tier < existing.source_tier:
+        if key not in seen:
             seen[key] = article
     return list(seen.values())
