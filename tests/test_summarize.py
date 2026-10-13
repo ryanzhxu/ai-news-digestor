@@ -89,6 +89,18 @@ def test_deterministic_sentence_does_not_truncate_at_abbreviations(text: str):
     assert sentence == text
 
 
+def test_deterministic_sentence_skips_a_leading_question_for_a_later_statement():
+    # The leading question is long enough (>40 chars) that the length check alone would have
+    # accepted it -- only the explicit "not a question" check should skip past it.
+    text = (
+        "Why is BYD stock sliding today after a difficult quarter overall? "
+        "Investors pointed to weaker-than-expected delivery numbers this month."
+    )
+    sentence = deterministic_sentence(_article("Headline", summary_text=text))
+    assert sentence == text
+    assert not sentence.endswith("?")
+
+
 @pytest.mark.parametrize(
     ("sentence", "expected"),
     [

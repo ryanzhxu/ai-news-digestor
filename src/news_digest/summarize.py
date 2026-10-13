@@ -23,6 +23,14 @@ confidence, or likelihood. Do not invent facts or use outside knowledge. Do not 
 personal-advice columns, quotes-as-headlines, opinion pieces, and sports results; summarize only \
 genuine news.
 
+The sentence must be a statement, never a question, even if the title or excerpt is phrased as \
+one (e.g. "Why is X stock sliding today?" must become a statement of the actual reason, such as \
+"X stock slid after..."). If the excerpt gives no real answer to a question posed in the title, \
+or otherwise gives you nothing concrete enough to state as fact, write your best one-sentence \
+statement of the one concrete fact that IS present, however small. The sentence must also be \
+grammatically correct and read naturally to a native English speaker - proofread it before \
+returning it.
+
 Also pick one short span from inside that sentence to highlight, copied verbatim (exact substring, \
 same spelling and punctuation) from the sentence field. Choose in this priority order:
 (1) a number, dollar amount, or percentage if the sentence has one.
@@ -91,7 +99,7 @@ def deterministic_sentence(article: Article) -> str:
             return text[:_MAX_FALLBACK_LENGTH].strip()
         end = search_start + match.end()
         candidate = text[:end].strip()
-        if len(candidate) >= _MIN_SENTENCE_LENGTH:
+        if len(candidate) >= _MIN_SENTENCE_LENGTH and not candidate.endswith("?"):
             return candidate
         search_start = end
 

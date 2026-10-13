@@ -74,6 +74,10 @@ def parse_feed(feed: FeedConfig, content: str, limit: int | None = None) -> list
             continue
         if any(pattern.search(title) for pattern in exclude_title_patterns):
             continue
+        if title.rstrip().endswith("?"):
+            # Question-style headlines ("Why is X stock sliding today?") are explainer/opinion
+            # pieces, not a statement of fact -- never a usable source for a one-fact-sentence digest.
+            continue
         raw_excerpt = strip_html(raw_summary_html or entry.get("subtitle"))
         source_name = _extract_source_name(entry) or feed.name
         source_id = _source_id(feed.id, source_name)

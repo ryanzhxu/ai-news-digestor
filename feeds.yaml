@@ -4,7 +4,12 @@ feeds:
   - {id: theverge, name: The Verge, url: "https://www.theverge.com/rss/index.xml", section: tech}
   - {id: wired_business, name: Wired Business, url: "https://www.wired.com/feed/category/business/latest/rss", section: tech}
   - {id: wired_security, name: Wired Security, url: "https://www.wired.com/feed/category/security/latest/rss", section: tech}
-  - {id: engadget, name: Engadget, url: "https://www.engadget.com/rss.xml", section: tech}
+  - id: engadget
+    name: Engadget
+    url: "https://www.engadget.com/rss.xml"
+    section: tech
+    exclude_categories: ["Reviews", "Buying Guides"]
+    exclude_title_patterns: ["^How to\\b", "^Don't\\b", "^Here's\\b", "^Why\\b"]
   - {id: bbc_world, name: BBC News, url: "http://feeds.bbci.co.uk/news/world/rss.xml", section: political}
   - {id: npr, name: NPR, url: "https://feeds.npr.org/1001/rss.xml", section: political}
   - {id: politico, name: Politico, url: "https://rss.politico.com/politics-news.xml", section: political}

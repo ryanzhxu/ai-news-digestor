@@ -26,7 +26,9 @@ values.
 - Wired Business: `https://www.wired.com/feed/category/business/latest/rss`
 - Wired Security: `https://www.wired.com/feed/category/security/latest/rss` (Wired's general feed and its
   Gear/Culture verticals were dropped — they carry lifestyle/beauty content unrelated to tech news)
-- Engadget: `https://www.engadget.com/rss.xml`
+- Engadget: `https://www.engadget.com/rss.xml` (excludes the `Reviews`/`Buying Guides` categories and
+  titles starting with "How to"/"Don't"/"Here's"/"Why" -- Engadget's firehose is mostly how-to and
+  buying-guide content, same pattern as Wired's general feed)
 
 Hacker News was tried here and removed: its RSS items for link posts carry no article excerpt at all
 (just link/points/comment metadata), and HN's own submission guidelines explicitly define its front page
