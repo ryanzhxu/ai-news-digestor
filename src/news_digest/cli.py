@@ -200,6 +200,9 @@ def format_demo_summary(result: RunResult) -> str:
         "Feed status:",
     ]
     lines.extend(f"- {feed_id}: {status}" for feed_id, status in result.digest.feed_status.items())
+    if result.digest.top_story:
+        top_story = result.digest.top_story
+        lines.extend(["", f"Top story: {top_story.sentence} ({top_story.source_name})"])
     for section, stories in result.digest.sections.items():
         lines.extend(["", f"{section.title()}:"])
         for story in stories:

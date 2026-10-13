@@ -64,6 +64,7 @@ async def test_build_daily_digest_without_gemini_uses_deterministic_sentences():
     )
     assert digest.sections["tech"][0].sentence.startswith("OpenAI released GPT-5.2")
     assert digest.usage["model_skipped"] is True
+    assert digest.top_story is None
 
 
 def test_deterministic_sentence_handles_empty_excerpt():
@@ -218,3 +219,64 @@ async def test_build_daily_digest_preserves_section_order_and_limits_to_five():
     )
     assert list(digest.sections.keys()) == ["tech", "political", "finance"]
     assert len(digest.sections["tech"]) == 5
+
+
+@pytest.mark.anyio
+async def test_build_daily_digest_sets_top_story_and_removes_it_from_its_section():
+    articles = [
+        _article("Story one", source_id="a", url="https://example.com/a"),
+        _article("Story two", source_id="b", url="https://example.com/b"),
+    ]
+    fake_output = LLMOutput(
+        stories=[
+            LLMStory(source_url="https://example.com/a", sentence="Story one happened.", highlight=""),
+            LLMStory(source_url="https://example.com/b", sentence="Story two happened.", highlight=""),
+        ],
+        top_story_url="https://example.com/b",
+    )
+    digest = await build_daily_digest(
+        articles_by_section={"tech": articles, "political": [], "finance": []},
+        feed_status={},
+        digest_date=date(2026, 10, 11),
+        model="gemini-test",
+        gemini_client=_FakeGeminiClient(fake_output),
+    )
+    assert digest.top_story is not None
+    assert digest.top_story.source_url == "https://example.com/b"
+    assert [story.source_url for story in digest.sections["tech"]] == ["https://example.com/a"]
+
+
+@pytest.mark.anyio
+async def test_build_daily_digest_top_story_none_when_llm_returns_empty_string():
+    article = _article("Story one", url="https://example.com/a")
+    fake_output = LLMOutput(
+        stories=[LLMStory(source_url="https://example.com/a", sentence="Story one happened.", highlight="")],
+        top_story_url="",
+    )
+    digest = await build_daily_digest(
+        articles_by_section={"tech": [article], "political": [], "finance": []},
+        feed_status={},
+        digest_date=date(2026, 10, 11),
+        model="gemini-test",
+        gemini_client=_FakeGeminiClient(fake_output),
+    )
+    assert digest.top_story is None
+    assert len(digest.sections["tech"]) == 1
+
+
+@pytest.mark.anyio
+async def test_build_daily_digest_top_story_none_when_url_matches_nothing():
+    article = _article("Story one", url="https://example.com/a")
+    fake_output = LLMOutput(
+        stories=[LLMStory(source_url="https://example.com/a", sentence="Story one happened.", highlight="")],
+        top_story_url="https://example.com/does-not-exist",
+    )
+    digest = await build_daily_digest(
+        articles_by_section={"tech": [article], "political": [], "finance": []},
+        feed_status={},
+        digest_date=date(2026, 10, 11),
+        model="gemini-test",
+        gemini_client=_FakeGeminiClient(fake_output),
+    )
+    assert digest.top_story is None
+    assert len(digest.sections["tech"]) == 1

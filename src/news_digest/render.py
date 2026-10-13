@@ -30,17 +30,32 @@ _HTML_TEMPLATE = """<!doctype html>
       .cap { display: block; color: #6b7280; font-size: 11px; margin-top: 2px; }
       a { color: inherit; text-decoration: none; }
       .cap a { display: inline-block; padding: 12px 0; line-height: 20px; text-decoration: underline; color: inherit; }
+      .top-story { border: 2px solid #111111; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; }
+      .top-story-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #111111; margin-bottom: 4px; }
+      .top-story .item { padding: 0; }
       @media (prefers-color-scheme: dark) {
         body { background: #1a1a1a; color: #e5e5e5; }
         .masthead { color: #b0b0b0; }
         .cap { color: #a0a0a0; }
         .section-head { color: #e5e5e5; }
+        .top-story { border-color: #e5e5e5; }
+        .top-story-label { color: #e5e5e5; }
       }
     </style>
   </head>
   <body>
     <div class="wrap">
       <div class="masthead">Morning Brief &middot; {{ digest.digest_date }}</div>
+      {% if digest.top_story %}
+      <table role="presentation" cellpadding="0" cellspacing="0">
+        <tr>
+          <td class="top-story">
+            <div class="top-story-label">Top Story</div>
+            <div class="item">{{ story_html(digest.top_story) | safe }}<span class="cap"><a href="{{ digest.top_story.source_url }}">{{ digest.top_story.source_name }}</a></span></div>
+          </td>
+        </tr>
+      </table>
+      {% endif %}
       <!-- CITY_TOP_ANCHOR -->
       {% for section, stories in digest.sections.items() %}
       <table role="presentation" cellpadding="0" cellspacing="0">
@@ -90,6 +105,9 @@ def render_text(
     bottom_city_sections: list[CitySection] | None = None,
 ) -> str:
     lines = [f"Morning Brief · {digest.digest_date}", ""]
+    if digest.top_story:
+        lines.append(f"TOP STORY: {_story_text_line(digest.top_story)}")
+        lines.append("")
     for section, stories in digest.sections.items():
         lines.append(_SECTION_LABELS.get(section, section))
         for story in stories:

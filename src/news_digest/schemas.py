@@ -46,6 +46,7 @@ class DailyDigest(BaseModel):
     digest_date: str
     generated_at: datetime
     model: str
+    top_story: DigestStory | None = None
     sections: dict[str, list[DigestStory]] = Field(default_factory=dict)
     feed_status: dict[str, str] = Field(default_factory=dict)
     usage: dict = Field(default_factory=dict)

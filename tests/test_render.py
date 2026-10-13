@@ -51,7 +51,7 @@ _SECTION_STORIES: dict[str, list[tuple[str, str, str, str]]] = {
 }
 
 
-def _digest(stories_per_section: int = 1) -> DailyDigest:
+def _digest(stories_per_section: int = 1, top_story: DigestStory | None = None) -> DailyDigest:
     sections: dict[str, list[DigestStory]] = {}
     for section, stories in _SECTION_STORIES.items():
         sections[section] = [
@@ -68,6 +68,7 @@ def _digest(stories_per_section: int = 1) -> DailyDigest:
         digest_date="2026-10-11",
         generated_at=datetime(2026, 10, 11, 9, tzinfo=UTC),
         model="gemini-2.5-flash",
+        top_story=top_story,
         sections=sections,
         feed_status={"techcrunch": "ok: 5 articles"},
     )
@@ -154,3 +155,31 @@ def test_render_text_includes_sections_sources_and_city_sections() -> None:
     assert "OpenAI released GPT-5.2 Turbo with a 2x inference speed improvement." in text
     assert "(TechCrunch)" in text
     assert "广州本地新闻" in text
+
+
+def _top_story() -> DigestStory:
+    return DigestStory(
+        section="political",
+        sentence="A ceasefire was signed ending the three-year conflict.",
+        highlight="three-year conflict",
+        source_name="BBC News",
+        source_url="https://bbc.com/ceasefire-signed",
+    )
+
+
+def test_render_html_shows_top_story_banner_above_sections() -> None:
+    html = render_html(_digest(top_story=_top_story()))
+    assert "Top Story" in html
+    assert "<b>three-year conflict</b>" in html
+    assert html.index("Top Story") < html.index("Tech")
+
+
+def test_render_html_omits_top_story_banner_when_absent() -> None:
+    html = render_html(_digest())
+    assert "Top Story" not in html
+
+
+def test_render_text_includes_top_story_first() -> None:
+    text = render_text(_digest(top_story=_top_story()))
+    assert "TOP STORY: A ceasefire was signed ending the three-year conflict. (BBC News)" in text
+    assert text.index("TOP STORY") < text.index("Tech")

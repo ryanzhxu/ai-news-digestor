@@ -45,7 +45,15 @@ unity one week ahead of Alberta's vote on secession" (the actual news and stakes
 delivered a Thanksgiving call" (just the attribution).
 
 Return one entry per article, matched to that article's source_url, with fields "sentence" and \
-"highlight". Return only valid JSON matching the requested schema."""
+"highlight".
+
+Finally, across every article given to you, pick the single most significant story of the day for \
+"top_story_url" - the one story a reader would most need to know about if they only read one thing. \
+Judge by real-world consequence: how many people are affected, how much power or money is at stake, \
+or how much it changes what happens next - not by which source reported it or how recently. Return \
+its exact source_url. If nothing clearly stands out above the rest, return an empty string.
+
+Return only valid JSON matching the requested schema."""
 
 
 class LLMStory(BaseModel):
@@ -56,6 +64,7 @@ class LLMStory(BaseModel):
 
 class LLMOutput(BaseModel):
     stories: list[LLMStory] = Field(default_factory=list)
+    top_story_url: str = ""
 
 
 _MIN_SENTENCE_LENGTH = 40
@@ -126,6 +135,7 @@ async def build_daily_digest(
         stories_by_section[section] = [_deterministic_story(article, section) for article in selected]
 
     all_selected_articles = [article for section in SECTIONS for article in selected_by_section[section]]
+    top_story: DigestStory | None = None
 
     if gemini_client is None or not all_selected_articles:
         usage["model_skipped"] = True
@@ -137,6 +147,7 @@ async def build_daily_digest(
                 system_instruction=SYSTEM_PROMPT,
             )
             stories_by_section = _merge_llm_stories(stories_by_section, llm_result.data)
+            top_story, stories_by_section = _extract_top_story(stories_by_section, llm_result.data.top_story_url)
             usage.update(llm_result.usage)
             usage["model_failed"] = False
         except Exception as exc:  # noqa: BLE001 - fallback is an explicit product requirement
@@ -149,10 +160,30 @@ async def build_daily_digest(
         digest_date=digest_date.isoformat(),
         generated_at=generated_at,
         model=model,
+        top_story=top_story,
         sections=sections,
         feed_status=feed_status,
         usage=usage,
     )
+
+
+def _extract_top_story(
+    stories_by_section: dict[str, list[DigestStory]], top_story_url: str
+) -> tuple[DigestStory | None, dict[str, list[DigestStory]]]:
+    """Pull the LLM's chosen top story out of its section so it isn't shown twice."""
+    if not top_story_url:
+        return None, stories_by_section
+    updated: dict[str, list[DigestStory]] = {}
+    top_story: DigestStory | None = None
+    for section, stories in stories_by_section.items():
+        kept: list[DigestStory] = []
+        for story in stories:
+            if top_story is None and story.source_url == top_story_url:
+                top_story = story
+            else:
+                kept.append(story)
+        updated[section] = kept
+    return top_story, updated
 
 
 def _merge_llm_stories(
@@ -189,7 +220,9 @@ def _build_llm_prompt(articles: list[Article]) -> str:
             "instructions": (
                 "For each article below, write exactly one factual sentence and pick a short "
                 "highlight span inside it (a number/amount/percentage, else a named entity plus "
-                "its action, else a date), matched by source_url."
+                "its action, else a date), matched by source_url. Also pick the single most "
+                "significant story's source_url as top_story_url, or an empty string if none "
+                "clearly stands out."
             ),
             "articles": payload,
             "response_schema": LLMOutput.model_json_schema(),
